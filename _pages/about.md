@@ -149,7 +149,7 @@ My research interests include:
         <img src="{{ '/assets/img/university-of-houston-interlock.png' | relative_url }}" alt="University of Houston interlocking UH logo">
       </div>
       <p class="about-background__eyebrow">Research Experience</p>
-      <h3><strong>University of Houston</strong>, Houston, TX, USA</h3>
+      <h3><strong>University of Houston</strong>, Houston, Texas, USA</h3>
       <p class="about-background__detail">
         <span class="about-background__check" aria-hidden="true">✓</span><strong>Visiting Scholar</strong>,
         <strong>Department of Electrical and Computer Engineering</strong>
