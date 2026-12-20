@@ -136,9 +136,9 @@
     rank: 12/60
     top_percent: 19.2
   jci:
-    quartile: Q2
+    quartile: Q1
     rank: 16/61
-    top_percent: 25.41
+    top_percent: 24.59
 
 "IEEE Transactions on Automation Science and Engineering":
   jcr_year: 2025
