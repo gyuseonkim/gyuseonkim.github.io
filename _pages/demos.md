@@ -515,14 +515,4 @@ nav_order: 2.5
       </tbody>
     </table>
   </div>
-  <p class="demo-card__caption">
-    Source: G. S. Kim, H. Lee, and J. Kim, &ldquo;AI-Embedded Hybrid Flight Control with PX4: Reinforcement Learning-Based Guidance for Fixed-Wing UAV under Wind
-    Disturbances,&rdquo; in <em>Proc. IEEE ICAIIC</em>, Osaka, Japan, February 2027.
-  </p>
-  <p class="demo-card__note">
-    The flight was simulated in PX4 software-in-the-loop with a JSBSim model over flat ground and replayed in NVIDIA Isaac Sim for rendering only. For
-    visualization, the flight is placed on runway 02 of the Goheung Aviation Center, Korea; the buildings, trees, and surrounding terrain are illustrative, and the
-    ground roll after touchdown is not simulated. Map image is the intellectual property of Esri and is used herein under license. Copyright &copy; 2026 Esri and
-    its licensors (Vantor). All rights reserved.
-  </p>
 </article>
