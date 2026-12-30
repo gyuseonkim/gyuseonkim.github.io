@@ -516,3 +516,245 @@ nav_order: 2.5
     </table>
   </div>
 </article>
+
+<article class="demo-card" id="uam-go-around" aria-labelledby="uam-go-around-title">
+  <p class="demo-card__eyebrow">Demo 3 &middot; Flight Video &middot; Simulation</p>
+  <h2 id="uam-go-around-title">AI-Based Situational Awareness and Go-Around Decisions for UAM Landing: Object Detection and Reinforcement Learning with PX4 and Isaac Sim</h2>
+  <ul class="demo-card__tags" aria-label="Keywords">
+    <li>Reinforcement Learning</li>
+    <li>Urban Air Mobility</li>
+    <li>Object Detection</li>
+    <li>Situational Awareness</li>
+    <li>Go-Around Decision</li>
+    <li>PX4 Autopilot</li>
+    <li>NVIDIA Isaac Sim</li>
+  </ul>
+  <div class="demo-card__viewer demo-card__viewer--video">
+    <video
+      controls
+      playsinline
+      preload="metadata"
+      poster="{{ '/assets/demos/uam-go-around/poster.jpg' | relative_url }}"
+      aria-label="Three simulated landing approaches of a quadrotor flown by a reinforcement learning policy with PX4: two go-arounds after an object enters the landing pad and one landing on a clear pad"
+    >
+      <source src="{{ '/assets/demos/uam-go-around/flight.mp4' | relative_url }}" type="video/mp4" />
+      Your browser cannot play this video. <a href="{{ '/assets/demos/uam-go-around/flight.mp4' | relative_url }}">Download the MP4 file</a>.
+    </video>
+  </div>
+  <p class="demo-card__caption">
+    <strong>Figure 3.</strong> Three simulated approaches flown by the trained policy, played at 2&times; speed. Top left: onboard camera with the detector output
+    (circle: detected pad, green when clear and red when occupied; squares: detected people and vehicles with their scores); bottom left: height and the
+    probability that the pad is occupied; center: chase view; right: views from above the aircraft, from a fixed wide angle, and from the rooftop beside the pad.
+    The onboard images are the frames the detector received during the flight, and the outside views were rendered afterwards from the recorded states. In
+    Scenes 1 and 2, the video continues the climb for 4 s after the go-around is complete.
+  </p>
+  <p class="demo-card__actions">
+    <a href="{{ '/assets/demos/uam-go-around/flight.mp4' | relative_url }}" class="btn btn-sm z-depth-0" role="button" target="_blank" rel="noopener noreferrer">Open Video</a>
+  </p>
+  <h3>Overview</h3>
+  <p>
+    This demonstration shows the final vertical descent onto a rooftop landing pad, where an urban air mobility (UAM) aircraft has only seconds to determine
+    whether the pad is clear. A downward-facing camera feeds an object detector that estimates the pad position and its reliability and detects people, ground
+    vehicles, and aircraft on the pad. A recursive filter and a short detection history summarize this evidence for a reinforcement learning (RL) policy trained
+    with soft actor-critic (SAC), while the PX4 autopilot performs state estimation and flight control. Every 0.2 s, the policy corrects the vertical speed of a
+    fixed approach law, so the aircraft can continue, slow down, hold altitude for another look, or climb away to go around. A go-around is complete once the
+    aircraft has climbed 3 m above the lowest height it reached. In the first two scenes, an object enters the pad during the descent; in the third, the pad
+    stays clear. PX4 ran in software-in-the-loop lockstep with a quadrotor model, and NVIDIA Isaac Sim rendered the camera images inside the loop.
+  </p>
+  <h3>Scenario Configuration</h3>
+  <div class="demo-card__table-wrap">
+    <table class="demo-card__table">
+      <tbody>
+        <tr>
+          <th scope="row">Aircraft</th>
+          <td>Quadrotor model with rotor lag, aerodynamic drag, wind, and gusts at 250 Hz</td>
+        </tr>
+        <tr>
+          <th scope="row">Flight control</th>
+          <td>PX4 v1.14 in software-in-the-loop lockstep (4 ms step): state estimation and velocity, attitude, and rate control in offboard mode</td>
+        </tr>
+        <tr>
+          <th scope="row">Camera</th>
+          <td>Downward-facing, 640 &times; 640 pixels, 80&deg; horizontal field of view, rendered by NVIDIA Isaac Sim every 0.2 s</td>
+        </tr>
+        <tr>
+          <th scope="row">Object detector</th>
+          <td>
+            Convolutional network with 4.3 million parameters trained on 24,000 rendered images; estimates the pad center and radius with two reliability measures
+            and detects people, ground vehicles, and aircraft; only detections inside the detected pad count toward the probability that the pad is occupied
+          </td>
+        </tr>
+        <tr>
+          <th scope="row">Situational awareness</th>
+          <td>
+            Recursive filter for the pad position that weights each measurement by its reliability; smoothed occupancy probability and four features that
+            summarize the detections of the last 2 s
+          </td>
+        </tr>
+        <tr>
+          <th scope="row">Decision policy</th>
+          <td>
+            SAC actor and two Q-networks, each with two 256-unit hidden layers, at 5 Hz with a 31-dimensional observation; correction to the vertical speed of a
+            fixed approach law that steers toward the estimated pad center at up to 2 m/s and descends at 1.5 m/s above 6 m, 0.8 m/s down to 2 m, and 0.4 m/s
+            below
+          </td>
+        </tr>
+        <tr>
+          <th scope="row">Approach</th>
+          <td>
+            Start 22&ndash;38 m above the pad and up to 7 m to the side; pad diameter 8&ndash;14 m; an object occupies the pad from the start or enters it at
+            3&ndash;18 m; 70 s time limit
+          </td>
+        </tr>
+        <tr>
+          <th scope="row">Wind and GNSS errors</th>
+          <td>
+            Mean wind 0&ndash;8 m/s with gusts; slowly drifting horizontal GNSS bias with a standard deviation of 0.3&ndash;3.0 m, drawn per episode
+          </td>
+        </tr>
+        <tr>
+          <th scope="row">Visual conditions</th>
+          <td>
+            Time of day, weather, buildings, and textures vary across episodes; dense fog, heavy rain, near darkness, or motion blur in 35% of episodes
+          </td>
+        </tr>
+        <tr>
+          <th scope="row">Scenes shown</th>
+          <td>
+            Scene 1: dusk, clear sky, 11.4 m pad, start at 32.0 m, mean wind 0.7 m/s. Scene 2: daytime, clear sky, 8.9 m pad, start at 37.4 m, mean wind
+            4.3 m/s. Scene 3: daytime, clear sky, 9.2 m pad, start at 29.4 m, mean wind 6.8 m/s. All three are demonstration episodes outside the test set.
+          </td>
+        </tr>
+        <tr>
+          <th scope="row">Rendering</th>
+          <td>
+            Camera images rendered by NVIDIA Isaac Sim inside the loop; outside views rendered afterwards from the recorded states, with more detailed buildings
+            and sky
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <h3>Episode Results</h3>
+  <div class="demo-card__table-wrap">
+    <table class="demo-card__table">
+      <tbody>
+        <tr>
+          <th scope="row">Scene 1 outcome</th>
+          <td>
+            Correct go-around: two people entered the pad at 11.1 m; the descent stopped 1.0 s later at 9.9 m, and the go-around was complete at 12.9 m, 3.2 s
+            after the entry
+          </td>
+        </tr>
+        <tr>
+          <th scope="row">Scene 2 outcome</th>
+          <td>
+            Correct go-around: a ground vehicle entered the pad at 10.1 m; the descent stopped 1.0 s later at 8.4 m, and the go-around was complete at 11.5 m,
+            3.4 s after the entry
+          </td>
+        </tr>
+        <tr>
+          <th scope="row">Scene 3 outcome</th>
+          <td>Success: touchdown 21.8 s after the start, 0.19 m from the pad center at a sink rate of 0.45 m/s</td>
+        </tr>
+        <tr>
+          <th scope="row">Occupancy probability</th>
+          <td>0.00 before each entry; 0.96 (Scene 1) and 0.98 (Scene 2) in the first frame after the entry; 0.00 throughout Scene 3</td>
+        </tr>
+        <tr>
+          <th scope="row">Objects beside the pad</th>
+          <td>Detected in all three scenes but not counted, because they lay outside the detected pad</td>
+        </tr>
+        <tr>
+          <th scope="row">Pad detection</th>
+          <td>Accepted in 86 of 86, 109 of 109, and 102 of 109 decision steps in Scenes 1, 2, and 3</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <h3>Mission Phases</h3>
+  <div class="demo-card__table-wrap">
+    <table class="demo-card__table">
+      <thead>
+        <tr>
+          <th scope="col">Phase (Scene 1)</th>
+          <th scope="col">Time window</th>
+          <th scope="col">Height</th>
+          <th scope="col">Occupancy probability</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Descent, pad clear</th>
+          <td>0&ndash;13.8 s</td>
+          <td>32.0 to 11.4 m</td>
+          <td>0.00</td>
+        </tr>
+        <tr>
+          <th scope="row">People on the pad, descent stopped</th>
+          <td>14.0&ndash;15.0 s</td>
+          <td>11.1 to 9.9 m</td>
+          <td>0.91&ndash;0.96</td>
+        </tr>
+        <tr>
+          <th scope="row">Go-around climb</th>
+          <td>15.0&ndash;17.2 s</td>
+          <td>9.9 to 12.9 m</td>
+          <td>0.90&ndash;0.97</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <h3>Evaluation Summary</h3>
+  <p>
+    The scenes above are examples. Across 800 test episodes held out from training, in which the pad was occupied at the start of 30% of episodes and an object
+    entered during the descent in 15%, the methods compared as follows. The threshold rule goes around when the occupancy probability exceeds a fixed threshold,
+    and the range for the proposed method covers three policies trained with different random seeds. Occupied-pad landings are counted over the episodes in which
+    the pad was occupied, and the other two rates over the episodes with a clear pad; a clear-pad landing counts when the touchdown is within half the pad radius
+    of the center at a sink rate of at most 1 m/s.
+  </p>
+  <div class="demo-card__table-wrap">
+    <table class="demo-card__table">
+      <thead>
+        <tr>
+          <th scope="col">Method</th>
+          <th scope="col">Occupied-pad landing</th>
+          <th scope="col">Clear-pad landing</th>
+          <th scope="col">Unnecessary go-around</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">RL policy with PX4 (proposed)</th>
+          <td>4.1&ndash;5.5%</td>
+          <td>93.8&ndash;96.7%</td>
+          <td>0.0&ndash;0.7%</td>
+        </tr>
+        <tr>
+          <th scope="row">Threshold rule (0.3)</th>
+          <td>5.3%</td>
+          <td>87.4%</td>
+          <td>7.2%</td>
+        </tr>
+        <tr>
+          <th scope="row">Threshold rule (0.5)</th>
+          <td>6.1%</td>
+          <td>91.7%</td>
+          <td>2.6%</td>
+        </tr>
+        <tr>
+          <th scope="row">Threshold rule (0.7)</th>
+          <td>7.2%</td>
+          <td>93.4%</td>
+          <td>1.3%</td>
+        </tr>
+        <tr>
+          <th scope="row">PX4 precision landing (no occupancy input)</th>
+          <td>100%</td>
+          <td>99.3%</td>
+          <td>0.0%</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</article>
