@@ -92,6 +92,20 @@ nav_order: 2.5
     border: 0;
   }
 
+  .demo-card__viewer--video {
+    min-height: 0;
+    aspect-ratio: 16 / 9;
+  }
+
+  .demo-card__viewer video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background: #000;
+    object-fit: contain;
+  }
+
   .demo-card__caption {
     margin: 0.6rem 0 0;
     color: var(--global-text-color-light);
@@ -148,6 +162,10 @@ nav_order: 2.5
     .demo-card__viewer {
       min-height: 0;
       aspect-ratio: 4 / 5;
+    }
+
+    .demo-card__viewer--video {
+      aspect-ratio: 16 / 9;
     }
   }
 </style>
@@ -293,4 +311,218 @@ nav_order: 2.5
     </table>
   </div>
   <p class="demo-card__note">The terrain, threat layout, and mission are synthetic and procedurally generated for simulation purposes.</p>
+</article>
+
+<article class="demo-card" id="rl-px4-guidance" aria-labelledby="rl-px4-guidance-title">
+  <p class="demo-card__eyebrow">Demo 2 &middot; Flight Video &middot; Simulation</p>
+  <h2 id="rl-px4-guidance-title">Reinforcement Learning-Based Guidance with PX4 for a Fixed-Wing UAV under Wind Disturbances</h2>
+  <ul class="demo-card__tags" aria-label="Keywords">
+    <li>Reinforcement Learning</li>
+    <li>Fixed-Wing UAV</li>
+    <li>PX4 Autopilot</li>
+    <li>Hybrid Flight Control</li>
+    <li>Wind Disturbance</li>
+    <li>Autonomous Landing</li>
+  </ul>
+  <div class="demo-card__viewer demo-card__viewer--video">
+    <video
+      controls
+      playsinline
+      preload="metadata"
+      poster="{{ '/assets/demos/rl-px4-guidance/poster.jpg' | relative_url }}"
+      aria-label="Simulated flight of a fixed-wing UAV guided by a reinforcement learning policy with PX4 flight control, from handover to landing"
+    >
+      <source src="{{ '/assets/demos/rl-px4-guidance/flight.mp4' | relative_url }}" type="video/mp4" />
+      Your browser cannot play this video. <a href="{{ '/assets/demos/rl-px4-guidance/flight.mp4' | relative_url }}">Download the MP4 file</a>.
+    </video>
+  </div>
+  <p class="demo-card__caption">
+    <strong>Figure 2.</strong> Simulated flight of one evaluation mission at the highest disturbance level (<em>ℓ</em> = 1), from the post-takeoff handover to
+    touchdown, played at 5&times; speed. Left: chase view; top right: onboard camera; bottom right: top view with the planned route (dashed), waypoints
+    WP1&ndash;WP5, and the flown path (blue). Pink columns mark wind vortices, the orange marker is the tracking point selected by the policy, and yellow rings
+    mark the 20 m waypoint radius. The strip at the bottom shows the simulated altitude, airspeed, and cross-track error (XTE).
+  </p>
+  <p class="demo-card__actions">
+    <a href="{{ '/assets/demos/rl-px4-guidance/flight.mp4' | relative_url }}" class="btn btn-sm z-depth-0" role="button" target="_blank" rel="noopener noreferrer">Open Video</a>
+  </p>
+  <h3>Overview</h3>
+  <p>
+    This demonstration shows a simulated mission of a small fixed-wing unmanned aerial vehicle (UAV), the Rascal 110, flown by a hybrid flight-control
+    architecture. A reinforcement learning (RL) policy trained with soft actor-critic (SAC) provides guidance, while the PX4 autopilot performs state estimation
+    and flight control. Every 0.2 s, the policy selects a look-ahead distance along the route, lateral and vertical offsets that define a tracking point, and a
+    target airspeed; PX4 steers toward the tracking point in offboard mode while tracking the commanded airspeed. After PX4 completes an automatic runway takeoff,
+    the policy takes over at 12 m altitude and guides the aircraft through five waypoints, the final approach, and the landing. The mission is flown at the highest
+    disturbance level of the evaluation, which combines mean wind, turbulence, gusts, wind vortices, and sensor delays and errors. The unmodified PX4 firmware ran
+    in lockstep with a JSBSim flight dynamics model, and the recorded states were replayed in NVIDIA Isaac Sim for rendering only.
+  </p>
+  <h3>Scenario Configuration</h3>
+  <div class="demo-card__table-wrap">
+    <table class="demo-card__table">
+      <tbody>
+        <tr>
+          <th scope="row">Aircraft</th>
+          <td>Rascal 110 (2.8 m wingspan), JSBSim six-degree-of-freedom flight dynamics model at 250 Hz</td>
+        </tr>
+        <tr>
+          <th scope="row">Flight control</th>
+          <td>PX4 v1.14.4 in software-in-the-loop lockstep (4 ms step): state estimation and position, altitude, airspeed, attitude, and rate control</td>
+        </tr>
+        <tr>
+          <th scope="row">Guidance policy</th>
+          <td>
+            SAC actor with two 256-unit hidden layers (78,856 parameters) at 5 Hz; look-ahead distance 30&ndash;150 m, lateral offset &plusmn;30 m, altitude offset
+            &plusmn;12 m, airspeed command 16 &plusmn; 4 m/s (cruise) and 13.5 &plusmn; 2.5 m/s (landing)
+          </td>
+        </tr>
+        <tr>
+          <th scope="row">Mission</th>
+          <td>
+            PX4 automatic runway takeoff, handover at 12 m, five waypoints (WP1&ndash;WP5) at 23&ndash;76 m altitude, and a 432 m final approach at a 3.0&deg; glide
+            angle to touchdown; 2.39 km planned route
+          </td>
+        </tr>
+        <tr>
+          <th scope="row">Wind and turbulence</th>
+          <td>
+            Mean wind 4.2 m/s at 6 m with a logarithmic profile (on final approach, 4.7 m/s headwind and 2.1 m/s crosswind components on average); Dryden
+            turbulence with a 20 ft wind speed of 6.5 m/s; discrete 1-cosine gusts up to 4 m/s
+          </td>
+        </tr>
+        <tr>
+          <th scope="row">Vortices</th>
+          <td>8 Lamb&ndash;Oseen vortices along the route (pink columns in the video)</td>
+        </tr>
+        <tr>
+          <th scope="row">Sensor errors</th>
+          <td>
+            GNSS (10 Hz) delay up to 200 ms with bias and noise, barometric altitude bias, airspeed scale-factor error up to &plusmn;5%, inertial sensor noise, and
+            loss of up to 1% of tracking-point messages
+          </td>
+        </tr>
+        <tr>
+          <th scope="row">Rendering</th>
+          <td>Recorded states replayed in NVIDIA Isaac Sim over Esri World Imagery, with terrain elevation from AWS Terrain Tiles</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <h3>Episode Results</h3>
+  <div class="demo-card__table-wrap">
+    <table class="demo-card__table">
+      <tbody>
+        <tr>
+          <th scope="row">Mission outcome</th>
+          <td>Success (touchdown within all landing limits)</td>
+        </tr>
+        <tr>
+          <th scope="row">Flight time / distance</th>
+          <td>149.8 s from handover to touchdown / 2.32 km flown</td>
+        </tr>
+        <tr>
+          <th scope="row">Waypoints</th>
+          <td>4 of 5 passed within the 20 m radius (mean closest approach 10.9 m); WP5, the start of the final approach, was passed at 21.8 m</td>
+        </tr>
+        <tr>
+          <th scope="row">Cross-track error</th>
+          <td>5.9 m root-mean-square, 23.5 m maximum</td>
+        </tr>
+        <tr>
+          <th scope="row">Airspeed</th>
+          <td>17.1 m/s on average (9.3&ndash;22.9 m/s)</td>
+        </tr>
+        <tr>
+          <th scope="row">Maximum bank angle</th>
+          <td>51.5&deg;</td>
+        </tr>
+        <tr>
+          <th scope="row">Touchdown</th>
+          <td>
+            Lateral offset 1.3 m (limit 10 m), sink rate 1.4 m/s (limit 2 m/s), 7.4 m before the aim point (limits &minus;40 to +200 m), roll 1.7&deg; (limit
+            15&deg;)
+          </td>
+        </tr>
+        <tr>
+          <th scope="row">Policy actions</th>
+          <td>Median look-ahead distance 107 m (30&ndash;150 m), mean absolute lateral offset 11.9 m, mean absolute altitude offset 5.1 m</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <h3>Mission Phases</h3>
+  <div class="demo-card__table-wrap">
+    <table class="demo-card__table">
+      <thead>
+        <tr>
+          <th scope="col">Phase</th>
+          <th scope="col">Time window</th>
+          <th scope="col">Median look-ahead</th>
+          <th scope="col">Mean airspeed</th>
+          <th scope="col">RMS cross-track error</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Climb-out (handover to WP1)</th>
+          <td>0&ndash;18 s</td>
+          <td>37 m</td>
+          <td>16.7 m/s</td>
+          <td>2.8 m</td>
+        </tr>
+        <tr>
+          <th scope="row">Waypoint circuit (WP1 to WP5)</th>
+          <td>18&ndash;111 s</td>
+          <td>108 m</td>
+          <td>17.5 m/s</td>
+          <td>6.4 m</td>
+        </tr>
+        <tr>
+          <th scope="row">Final approach and landing</th>
+          <td>111&ndash;150 s</td>
+          <td>121 m</td>
+          <td>16.6 m/s</td>
+          <td>5.8 m</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <h3>Evaluation Summary</h3>
+  <p>The mission above is one example. Across 128 held-out missions at the same disturbance level, the landing success rates were as follows.</p>
+  <div class="demo-card__table-wrap">
+    <table class="demo-card__table">
+      <thead>
+        <tr>
+          <th scope="col">Method</th>
+          <th scope="col">Landing success</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">RL guidance with PX4 (proposed)</th>
+          <td>85% (95% confidence interval 78&ndash;90%)</td>
+        </tr>
+        <tr>
+          <th scope="row">Fixed look-ahead, best of six distances (50 m)</th>
+          <td>70%</td>
+        </tr>
+        <tr>
+          <th scope="row">Fixed look-ahead, 60 m</th>
+          <td>64%</td>
+        </tr>
+        <tr>
+          <th scope="row">PX4 native mission mode</th>
+          <td>63%</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="demo-card__caption">
+    Source: G. S. Kim, H. Lee, and J. Kim, &ldquo;AI-Embedded Hybrid Flight Control with PX4: Reinforcement Learning-Based Guidance for Fixed-Wing UAV under Wind
+    Disturbances,&rdquo; in <em>Proc. IEEE ICAIIC</em>, Osaka, Japan, February 2027.
+  </p>
+  <p class="demo-card__note">
+    The flight was simulated in PX4 software-in-the-loop with a JSBSim model over flat ground and replayed in NVIDIA Isaac Sim for rendering only. For
+    visualization, the flight is placed on runway 02 of the Goheung Aviation Center, Korea; the buildings, trees, and surrounding terrain are illustrative, and the
+    ground roll after touchdown is not simulated. Map image is the intellectual property of Esri and is used herein under license. Copyright &copy; 2026 Esri and
+    its licensors (Vantor). All rights reserved.
+  </p>
 </article>
